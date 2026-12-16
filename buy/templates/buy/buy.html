@@ -1,0 +1,88 @@
+{% extends 'basic/base.html' %}
+
+{% block content %}
+<main class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <h1>Buy &amp; Sell Inventory</h1>
+    <p>Local demo only: these actions update inventory and do not process payments.</p>
+
+    {% if messages %}
+    <ul>
+        {% for message in messages %}
+        <li>{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <section>
+        <h2>Add an item to your inventory</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_item">
+            <p>
+                {{ item_form.name.label_tag }}
+                {{ item_form.name }}
+                {{ item_form.name.errors }}
+            </p>
+            <p>
+                {{ item_form.quantity.label_tag }}
+                {{ item_form.quantity }}
+                {{ item_form.quantity.errors }}
+            </p>
+            <p>
+                {{ item_form.price.label_tag }}
+                {{ item_form.price }}
+                {{ item_form.price.errors }}
+            </p>
+            <button type="submit">Add item</button>
+        </form>
+        <p>New items use a default maximum storage time of 365 days.</p>
+    </section>
+
+    <section>
+        <h2>Items</h2>
+        {% if items %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Price</th>
+                    <th>Total stock</th>
+                    <th>Your stock</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in items %}
+                <tr>
+                    <td>{{ row.item.name }}</td>
+                    <td>{{ row.item.price }}</td>
+                    <td>{{ row.total_quantity }}</td>
+                    <td>{{ row.my_quantity }}</td>
+                    <td>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="item_id" value="{{ row.item.id }}">
+                            <label>
+                                Quantity
+                                <input type="number" name="quantity" value="1" min="1" required>
+                            </label>
+                            <button type="submit" name="action" value="buy">Buy</button>
+                            <button type="submit" name="action" value="sell">Selling</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No items yet. Add one above to get started.</p>
+        {% endif %}
+    </section>
+
+    {% if request.user.is_superuser %}
+    <form action="{% url 'write_pdf' %}" method="get">
+        <button type="submit">Save inventory report</button>
+    </form>
+    {% endif %}
+</main>
+{% endblock %}
